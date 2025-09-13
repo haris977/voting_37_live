@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  email        String   @unique
+  passwordHash String
+  polls        Poll[]
+  votes        Vote[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Poll {
+  id          String       @id @default(auto()) @map("_id") @db.ObjectId
+  question    String
+  isPublished Boolean      @default(false)
+  creatorId   String       @db.ObjectId
+  creator     User         @relation(fields: [creatorId], references: [id])
+  options     PollOption[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model PollOption {
+  id       String     @id @default(auto()) @map("_id") @db.ObjectId
+  text     String
+  pollId   String     @db.ObjectId
+  poll     Poll       @relation(fields: [pollId], references: [id])
+  votes    Vote[]
+}
+
+model Vote {
+  id           String     @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String     @db.ObjectId
+  pollOptionId String     @db.ObjectId
+  user         User       @relation(fields: [userId], references: [id])
+  pollOption   PollOption @relation(fields: [pollOptionId], references: [id])
+  createdAt    DateTime   @default(now())
+}
